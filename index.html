@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baby Nap Predictor</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f7f7fb;
+      padding: 20px;
+      max-width: 420px;
+      margin: auto;
+    }
+    h1 {
+      text-align: center;
+      font-size: 1.4rem;
+    }
+    label {
+      display: block;
+      margin-top: 16px;
+      font-weight: 600;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+    button {
+      margin-top: 20px;
+      background: #6c63ff;
+      color: white;
+      border: none;
+      font-weight: bold;
+    }
+    .result {
+      margin-top: 24px;
+      padding: 16px;
+      background: white;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .time {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #6c63ff;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🍼 Baby Nap Predictor</h1>
+
+  <label>Baby age (months)</label>
+  <input type="number" id="age" value="5" min="1" max="12" />
+
+  <label>Last wake time</label>
+  <input type="time" id="wakeTime" />
+
+  <label>Last nap length (minutes)</label>
+  <input type="number" id="napLength" value="30" />
+
+  <label>Baby mood last wake window</label>
+  <select id="mood">
+    <option value="calm">Calm 😊</option>
+    <option value="normal">Normal 😐</option>
+    <option value="fussy">Fussy 😣</option>
+  </select>
+
+  <button onclick="calculateNap()">Predict Next Nap</button>
+
+  <div class="result" id="result" style="display:none;">
+    <p>Put baby down around:</p>
+    <div class="time" id="napTime"></div>
+    <p id="note"></p>
+  </div>
+
+  <script>
+    function calculateNap() {
+      const age = parseFloat(document.getElementById('age').value);
+      const wakeTime = document.getElementById('wakeTime').value;
+      const napLength = parseInt(document.getElementById('napLength').value);
+      const mood = document.getElementById('mood').value;
+
+      if (!wakeTime) {
+        alert('Please enter last wake time');
+        return;
+      }
+
+      let baseWindow;
+      if (age <= 3) baseWindow = 1.5;
+      else if (age <= 4) baseWindow = 1.75;
+      else if (age <= 5) baseWindow = 2.0;
+      else if (age <= 6) baseWindow = 2.25;
+      else baseWindow = 2.5;
+
+      if (napLength < 30) baseWindow -= 0.25;
+      if (napLength > 90) baseWindow += 0.25;
+      if (mood === 'fussy') baseWindow -= 0.25;
+
+      const [h, m] = wakeTime.split(':').map(Number);
+      const wakeDate = new Date();
+      wakeDate.setHours(h, m, 0, 0);
+
+      const napDate = new Date(wakeDate.getTime() + baseWindow * 60 * 60 * 1000);
+
+      const napH = napDate.getHours().toString().padStart(2, '0');
+      const napM = napDate.getMinutes().toString().padStart(2, '0');
+
+      document.getElementById('napTime').innerText = `${napH}:${napM}`;
+      document.getElementById('note').innerText =
+        mood === 'fussy'
+          ? 'Aim slightly earlier to avoid overtiredness.'
+          : 'This is the sweet spot before fussiness starts.';
+
+      document.getElementById('result').style.display = 'block';
+    }
+  </script>
+
+</body>
+</html>
